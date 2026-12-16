@@ -35,26 +35,27 @@ class CashRegister:
             self.total = subtotal
 
     # Add an item to the cash register
-    def add_item(self, item, price, quantity):
+    def add_item(self, item, price, quantity=1):
         transaction = {
             "item": item,
             "price": price,
             "quantity": quantity
         }
 
-        self.items.append(item)
+        self.items.extend([item] * quantity)
         self.previous_transactions.append(transaction)
 
         self.calculate_total()
 
     # Apply a discount to the total
     def apply_discount(self):
-        if not self.previous_transactions:
+        if not self.previous_transactions or not self.discount:
             print("There is no discount to apply.")
             return
 
         self._discount_applied = True
         self.calculate_total()
+        print(f"After the discount, the total comes to ${self.total:g}.")
 
     # Void the last transaction
     def void_last_transaction(self):
@@ -62,7 +63,7 @@ class CashRegister:
             print("There is no transaction to void.")
             return
 
-        self.previous_transactions.pop()
-        self.items.pop()
+        transaction = self.previous_transactions.pop()
+        del self.items[-transaction["quantity"]:]
 
         self.calculate_total()
